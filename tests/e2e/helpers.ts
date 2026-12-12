@@ -9,17 +9,14 @@ export function shown(locator: Locator) {
 }
 
 /**
- * The enquiry list is a permanent column from xl up and a bottom sheet below
- * it. These helpers keep the specs from knowing which one it is talking to.
+ * The enquiry lives on its own page. The list is kept in the device store, so
+ * whatever the catalogue added is waiting there.
  */
 export async function openEnquiry(page: Page) {
-  const opener = page.getByRole("button", {
-    name: /start an enquiry|open enquiry list/i,
-  });
-  if (await opener.isVisible()) {
-    await opener.click();
-    await expect(page.getByRole("dialog")).toBeVisible();
-  }
+  await page.goto("/enquiry");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Your enquiry" }),
+  ).toBeVisible();
 }
 
 export function searchField(page: Page) {

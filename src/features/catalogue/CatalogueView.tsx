@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Layers, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ import type { SpecType } from "@/data/plants.generated";
 import { CATEGORY_COUNT, PLANT_COUNT } from "@/data/plants.generated";
 import { cn, formatNumber } from "@/lib/utils";
 import { ActiveFilters } from "./ActiveFilters";
+import { AlphabetIndex } from "./AlphabetIndex";
 import { BoqDialog } from "./BoqDialog";
 import { CardsView } from "./CardsView";
 import { FiltersRail } from "./FiltersRail";
@@ -40,8 +42,6 @@ import {
   type SortKey,
   type ViewMode,
 } from "./state";
-import { EnquiryPanel } from "@/features/enquiry/EnquiryPanel";
-import { EnquiryPrintSheet } from "@/features/enquiry/EnquiryPrintSheet";
 
 const QUICK_PICKS = [
   { key: "palms", q: "Phoenix" },
@@ -53,7 +53,6 @@ const QUICK_PICKS = [
 export function CatalogueView({ speciesCount }: { speciesCount: number }) {
   const t = useTranslations("catalogue");
   const common = useTranslations("common");
-  const enquiryT = useTranslations("enquiry");
   const searchParams = useSearchParams();
 
   const [filters, setFilters] = useState<Filters>(() =>
@@ -62,11 +61,11 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
   const filtersRef = useRef(filters);
   const searchRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const areaRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState(filters.q);
   const queryTimer = useRef<number | null>(null);
 
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [boqOpen, setBoqOpen] = useState(false);
 
   const lines = useEnquiryStore((state) => state.lines);
@@ -106,6 +105,7 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
       type: "all",
       only: false,
       group: true,
+      letter: "",
     });
   }, [apply]);
 
@@ -117,6 +117,20 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
     },
     [apply],
   );
+
+  /*
+   * A link to the catalogue from the page itself (the header's category menu)
+   * changes the query without remounting this view: adopt the new filters.
+   * Our own replaceState writes the same query we already hold, so it is a no-op.
+   */
+  useEffect(() => {
+    const incoming = new URLSearchParams(searchParams.toString());
+    if (incoming.toString() === toSearchParams(filtersRef.current).toString()) return;
+    const next = parseFilters(incoming);
+    filtersRef.current = next;
+    setFilters(next);
+    setQuery(next.q);
+  }, [searchParams]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -150,7 +164,10 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const { rows } = useMemo(() => buildRows(filters, enquiryIds), [filters, enquiryIds]);
+  const { rows, letterCounts } = useMemo(
+    () => buildRows(filters, enquiryIds),
+    [filters, enquiryIds],
+  );
   const categoryCounts = useMemo(
     () => categoryFacets(filters, enquiryIds),
     [filters, enquiryIds],
@@ -184,14 +201,17 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
     />
   );
 
-  const focusSearch = () => {
-    setFiltersOpen(false);
-    searchRef.current?.focus();
-    searchRef.current?.select();
-  };
+  const pickLetter = useCallback(
+    (letter: string) => {
+      apply({ letter });
+      const top = resultsRef.current?.getBoundingClientRect().top ?? 0;
+      if (top < 0) resultsRef.current?.scrollIntoView({ block: "start" });
+    },
+    [apply],
+  );
 
   return (
-    <div className="mx-auto max-w-[1680px] border-x border-rule pb-16 xl:pb-0">
+    <div className="mx-auto max-w-[1680px] border-x border-rule pb-16 sm:pb-0">
       <div className="print:hidden">
         <header className="border-b border-rule px-4 pb-4 pt-6 md:px-5 md:pb-5 md:pt-8">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
@@ -369,9 +389,17 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
               </div>
             </div>
 
+            <AlphabetIndex
+              value={filters.letter}
+              counts={letterCounts}
+              onChange={pickLetter}
+              areaRef={areaRef}
+            />
+
             <ActiveFilters filters={filters} onChange={apply} onClear={clearAll} />
 
-            <div className="border-b border-rule">
+            {/* On a phone the A to Z strip sits on the right edge: keep cards clear of it. */}
+            <div ref={areaRef} className="border-b border-rule pe-6 sm:pe-0">
               {rows.length === 0 ? (
                 <EmptyState query={filters.q} onClear={clearAll} />
               ) : filters.view === "table" ? (
@@ -387,17 +415,8 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
 
             <Pagination page={page} pages={pages} onPage={goToPage} />
           </div>
-
-          <aside className="hidden w-[392px] shrink-0 border-s border-rule xl:block">
-            <EnquiryPanel
-              onPasteList={() => setBoqOpen(true)}
-              onFocusSearch={focusSearch}
-            />
-          </aside>
         </div>
       </div>
-
-      <EnquiryPrintSheet />
 
       {/* Mobile: filters sheet and enquiry sheet */}
       <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}>
@@ -409,34 +428,19 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={enquiryOpen} onOpenChange={setEnquiryOpen}>
-        <DialogContent side="end" title={enquiryT("title")} closeLabel={common("close")}>
-          <EnquiryPanel
-            onPasteList={() => {
-              setEnquiryOpen(false);
-              setBoqOpen(true);
-            }}
-            onFocusSearch={() => {
-              setEnquiryOpen(false);
-              focusSearch();
-            }}
-          />
-        </DialogContent>
-      </Dialog>
-
       <BoqDialog open={boqOpen} onOpenChange={setBoqOpen} />
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-rule bg-paper p-2 xl:hidden">
-        <Button
-          onClick={() => setEnquiryOpen(true)}
-          className="h-11 w-full justify-between gap-3 px-4"
-        >
-          <span className="text-[13px] font-medium">
-            {lines.length > 0 ? t("openList") : common("startEnquiry")}
-          </span>
-          <span className="num text-[12px]">
-            {formatNumber(lines.length)} · {formatNumber(plants)}
-          </span>
+      {/* From sm up the header carries the Enquiry button; a phone gets this bar. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-rule bg-paper p-2 sm:hidden">
+        <Button asChild className="h-11 w-full justify-between gap-3 px-4">
+          <Link href="/enquiry">
+            <span className="text-[13px] font-medium">
+              {lines.length > 0 ? t("openList") : common("startEnquiry")}
+            </span>
+            <span className="num text-[12px]">
+              {formatNumber(lines.length)} · {formatNumber(plants)}
+            </span>
+          </Link>
         </Button>
       </div>
     </div>

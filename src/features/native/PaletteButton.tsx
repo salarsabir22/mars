@@ -36,7 +36,7 @@ export function PaletteButton({
           description: `${name} · ${plants.length} ${common("plants")}`,
           action: {
             label: catalogue("list"),
-            onClick: () => router.push("/catalogue?enquiry=1"),
+            onClick: () => router.push("/enquiry"),
           },
         });
       }}

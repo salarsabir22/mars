@@ -4,6 +4,8 @@ const PAGES = [
   { path: "/", heading: /Grown in Dubai/i },
   { path: "/catalogue", heading: /Plant catalogue/i },
   { path: "/uae-native", heading: /UAE native flora/i },
+  { path: "/services", heading: /The Best Services For You/i },
+  { path: "/enquiry", heading: /Your enquiry/i },
   { path: "/trade", heading: /Trade supply/i },
   { path: "/feature-plants", heading: /Feature plants/i },
   { path: "/about", heading: /grower/i },

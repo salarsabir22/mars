@@ -95,6 +95,9 @@ export function Footer() {
             <Link href="/projects" className="text-[13px] text-slate hover:text-ink">
               {nav("projects")}
             </Link>
+            <Link href="/services" className="text-[13px] text-slate hover:text-ink">
+              {nav("services")}
+            </Link>
             <Link href="/trade" className="text-[13px] text-slate hover:text-ink">
               {nav("trade")}
             </Link>

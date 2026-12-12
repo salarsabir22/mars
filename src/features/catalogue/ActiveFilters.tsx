@@ -46,6 +46,13 @@ export function ActiveFilters({ filters, onChange, onClear }: Props) {
       remove: () => onChange({ native: false }),
     });
   }
+  if (filters.letter) {
+    chips.push({
+      key: "letter",
+      label: t("alphabet.chip", { letter: filters.letter }),
+      remove: () => onChange({ letter: "" }),
+    });
+  }
   if (filters.only) {
     chips.push({
       key: "only",

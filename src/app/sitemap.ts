@@ -8,11 +8,13 @@ const PATHS = [
   { path: "/", priority: 1 },
   { path: "/catalogue", priority: 0.9 },
   { path: "/uae-native", priority: 0.8 },
+  { path: "/services", priority: 0.7 },
   { path: "/trade", priority: 0.8 },
   { path: "/feature-plants", priority: 0.7 },
   { path: "/projects", priority: 0.6 },
   { path: "/about", priority: 0.6 },
   { path: "/contact", priority: 0.7 },
+  { path: "/enquiry", priority: 0.6 },
 ] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {

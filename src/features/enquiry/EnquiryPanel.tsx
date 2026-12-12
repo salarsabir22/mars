@@ -1,7 +1,7 @@
 "use client";
 
 import { ClipboardPaste, Search, Undo2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { incompleteLines } from "@/lib/enquiry-types";
@@ -15,10 +15,12 @@ import { EnquiryReview } from "./EnquiryReview";
 type Props = {
   onPasteList: () => void;
   onFocusSearch: () => void;
+  /** Shown at the top of step 1: the enquiry page's plant search. */
+  search?: ReactNode;
   className?: string;
 };
 
-export function EnquiryPanel({ onPasteList, onFocusSearch, className }: Props) {
+export function EnquiryPanel({ onPasteList, onFocusSearch, search, className }: Props) {
   const t = useTranslations("enquiry");
   const common = useTranslations("common");
   const lines = useEnquiryStore((state) => state.lines);
@@ -109,6 +111,9 @@ export function EnquiryPanel({ onPasteList, onFocusSearch, className }: Props) {
       ) : null}
 
       <div className="flex-1">
+        {step === 1 && search ? (
+          <div className="border-b border-rule px-4 pb-2 pt-4">{search}</div>
+        ) : null}
         {step === 1 ? (
           lines.length === 0 ? (
             <div className="px-4 py-8">

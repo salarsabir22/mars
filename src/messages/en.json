@@ -2,6 +2,7 @@
   "nav": {
     "catalogue": "Catalogue",
     "native": "UAE Native",
+    "services": "Services",
     "trade": "Trade Supply",
     "about": "About",
     "contact": "Contact",
@@ -11,7 +12,10 @@
     "menu": "Menu",
     "close": "Close",
     "skip": "Skip to content",
-    "theme": "Switch theme"
+    "theme": "Switch theme",
+    "categories": "Plant categories",
+    "allPlants": "All {count} plants",
+    "nativeToUae": "Native to UAE"
   },
   "footer": {
     "grown": "Grown at Warsan 3, Dubai",
@@ -247,6 +251,12 @@
       "next": "Next plant",
       "whatsapp": "Ask about this plant",
       "whatsappMessage": "Hello MARS, I would like availability and a trade quote for {name}."
+    },
+    "alphabet": {
+      "label": "Filter by first letter",
+      "all": "All",
+      "letter": "{letter}: {count, plural, =0 {no plants} one {# plant} other {# plants}}",
+      "chip": "Starts with {letter}"
     }
   },
   "enquiry": {
@@ -357,6 +367,25 @@
       "undo": "Undo",
       "moved": "Line moved",
       "removed": "Removed"
+    },
+    "suggest": {
+      "label": "Add a plant",
+      "placeholder": "Type a botanical or common name, e.g. Phoenix, Ghaf, Bougainvillea",
+      "hint": "Matches from the catalogue appear as you type. Use the arrow keys and Enter, or tap a suggestion.",
+      "clear": "Clear",
+      "added": "{name} added to your list",
+      "inList": "In list",
+      "noMatch": "Not in the catalogue.",
+      "addCustom": "Add \"{name}\" as a custom plant"
+    },
+    "page": {
+      "intro": "Build your plant list, add your details, then send it on WhatsApp or by email. Search below to add plants, or paste a schedule. Your list is saved on this device.",
+      "pasteTitle": "Have a planting schedule?",
+      "pasteBody": "Paste a BOQ or plant list, or drop a CSV or XLSX file. Every line is matched to the catalogue before it is added.",
+      "browseTitle": "Prefer to browse?",
+      "browseBody": "Open the catalogue by category and add lines from the cards. They land in this same list.",
+      "helpTitle": "Need a hand?",
+      "helpBody": "Send a photo of a marked-up drawing on WhatsApp and we will build the list with you."
     }
   },
   "boq": {
@@ -582,6 +611,10 @@
       "title": "UAE native flora",
       "description": "UAE indigenous trees, shrubs and grasses for low-water and saline planting, grown at our nursery in Dubai."
     },
+    "services": {
+      "title": "Services",
+      "description": "B2B gardening solutions, landscaping, garden maintenance and indoor and outdoor plants from MARS Evergreen Garden in Dubai, with featured projects and FAQs."
+    },
     "trade": {
       "title": "Trade supply",
       "description": "How MARS Evergreen supplies landscaping contractors, main contractors and design practices: plant lists, availability, tagging and delivery."
@@ -601,6 +634,100 @@
     "contact": {
       "title": "Contact",
       "description": "Phone, WhatsApp, email and nursery address for MARS Evergreen Garden LLC, Warsan 3, Dubai."
+    },
+    "enquiry": {
+      "title": "Your enquiry",
+      "description": "Build a plant list with quantities and sizes, add your details, and send the enquiry to the nursery on WhatsApp or by email."
     }
+  },
+  "services": {
+    "title": "The Best Services For You",
+    "intro": "Beyond trade plant supply, MARS offers gardening solutions for businesses, landscaping, garden maintenance and indoor and outdoor plants across the UAE.",
+    "quoteButton": "Get a free quote",
+    "servicesEyebrow": "Our Services",
+    "servicesTitle": "What we do",
+    "readDetails": "Read Details",
+    "contactUs": "Contact Us",
+    "services": {
+      "b2b": {
+        "title": "B2B Gardening Solutions",
+        "body": "Partner with us for top-quality gardening products and services tailored for businesses."
+      },
+      "maintenance": {
+        "title": "Garden Maintenance Services",
+        "body": "Keep your gardens thriving year-round with our professional maintenance solutions."
+      },
+      "landscaping": {
+        "title": "Landscaping Services",
+        "body": "Transform any outdoor space into a beautiful, sustainable landscape."
+      },
+      "plants": {
+        "title": "Indoor & Outdoor Plants",
+        "body": "Get access to a wide range of premium gardening supplies at competitive prices."
+      }
+    },
+    "projectsEyebrow": "Our Projects",
+    "projectsTitle": "Bringing Gardens to Life",
+    "projects": {
+      "commercial": {
+        "title": "Commercial Landscape",
+        "body": "A Commercial space with low-maintenance greenery, creating a refresh environment."
+      },
+      "retreat": {
+        "title": "A Private Retreat",
+        "body": "Designed a serene garden for a luxury villa, blending native plants with modern aesthetics."
+      },
+      "corporate": {
+        "title": "Corporate Garden",
+        "body": "Created a sustainable corporate garden using eco-friendly materials and water-saving techniques."
+      },
+      "greenery": {
+        "title": "Expanding Greenery",
+        "body": "Developed a functional and visually appealing retail nursery to enhance product displays."
+      }
+    },
+    "faqEyebrow": "FAQ",
+    "faqTitle": "General questions",
+    "faqIntro": "We have compiled the most frequently asked questions to help you find the answers you need.",
+    "faq": {
+      "types": {
+        "q": "What types of services do you offer?",
+        "a": "We offer B2B gardening solutions, landscaping services, garden maintenance and wholesale gardening supplies."
+      },
+      "schedule": {
+        "q": "How do I schedule an appointment?",
+        "a": "Choose the service you need and pick a time that suits you. Contact us by phone, WhatsApp or the contact form and we will confirm the appointment."
+      },
+      "design": {
+        "q": "Do you provide custom landscaping designs?",
+        "a": "Yes. We create landscape designs tailored to your needs and preferences, so your outdoor space reflects your vision."
+      },
+      "payment": {
+        "q": "What payment methods do you accept?",
+        "a": "We accept all major payment methods including credit cards, debit cards, and online payments through our secure platform."
+      },
+      "maintenance": {
+        "q": "Do you offer maintenance services after the project is completed?",
+        "a": "Absolutely! We provide ongoing garden maintenance services to keep your outdoor space looking its best year-round."
+      },
+      "quote": {
+        "q": "Can I get a quote before starting a project?",
+        "a": "Yes, we offer free quotes for all of our services. Contact us today to get an estimate for your project."
+      },
+      "areas": {
+        "q": "What areas do you serve?",
+        "a": "We provide our services across various locations. Please contact us to confirm if we are available in your area."
+      },
+      "eco": {
+        "q": "Do you offer eco-friendly landscaping solutions?",
+        "a": "Yes. We offer eco-friendly landscaping that conserves water and uses environmentally responsible materials. Sustainability is a priority in our work."
+      },
+      "bulk": {
+        "q": "Can I order gardening supplies in bulk?",
+        "a": "Yes. We supply gardening products in bulk for businesses and large-scale projects. Contact us for wholesale details."
+      }
+    },
+    "ctaTitle": "Can we help with your project?",
+    "ctaBody": "Tell us what you are planning. Quotes are free, and a plant list or a photo of a drawing is enough to start."
   }
 }

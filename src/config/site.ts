@@ -48,6 +48,7 @@ export function mailtoLink(subject: string, body: string): string {
 export const navItems = [
   { href: "/catalogue", labelKey: "catalogue" },
   { href: "/uae-native", labelKey: "native" },
+  { href: "/services", labelKey: "services" },
   { href: "/trade", labelKey: "trade" },
   { href: "/about", labelKey: "about" },
   { href: "/contact", labelKey: "contact" },

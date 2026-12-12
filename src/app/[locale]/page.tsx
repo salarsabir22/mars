@@ -408,7 +408,7 @@ export default async function HomePage({
               variant="secondary"
               className="border-on-forest/50 text-on-forest hover:bg-on-forest/10"
             >
-              <Link href="/catalogue?paste=1">{catalogue("pasteList")}</Link>
+              <Link href="/enquiry?paste=1">{catalogue("pasteList")}</Link>
             </Button>
           </div>
         </div>

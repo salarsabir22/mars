@@ -29,7 +29,11 @@ export type Filters = {
   view: ViewMode;
   density: Density;
   page: number;
+  /** A to Z index: one capital letter, or "" for every letter. */
+  letter: string;
 };
+
+export const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
 export const DEFAULT_FILTERS: Filters = {
   q: "",
@@ -42,6 +46,7 @@ export const DEFAULT_FILTERS: Filters = {
   view: "cards",
   density: "comfortable",
   page: 1,
+  letter: "",
 };
 
 export const CATEGORY_SLUGS = CATEGORIES.map((category) => category.slug);
@@ -70,6 +75,7 @@ export function parseFilters(params: URLSearchParams): Filters {
   const type = firstValue(params, "type");
   const sort = firstValue(params, "sort");
   const page = Number.parseInt(firstValue(params, "page") ?? "1", 10);
+  const letter = (firstValue(params, "letter") ?? "").toUpperCase();
 
   return {
     q: firstValue(params, "q") ?? "",
@@ -82,6 +88,7 @@ export function parseFilters(params: URLSearchParams): Filters {
     view: firstValue(params, "view") === "table" ? "table" : "cards",
     density: firstValue(params, "density") === "compact" ? "compact" : "comfortable",
     page: Number.isFinite(page) && page > 0 ? page : 1,
+    letter: ALPHABET.includes(letter) ? letter : "",
   };
 }
 
@@ -100,6 +107,7 @@ export function toSearchParams(filters: Filters): URLSearchParams {
   if (filters.sort !== DEFAULT_FILTERS.sort) params.set("sort", filters.sort);
   if (filters.view !== DEFAULT_FILTERS.view) params.set("view", filters.view);
   if (filters.density !== DEFAULT_FILTERS.density) params.set("density", filters.density);
+  if (filters.letter) params.set("letter", filters.letter);
   if (filters.page > 1) params.set("page", String(filters.page));
   return params;
 }
@@ -242,8 +250,48 @@ function sortRows(rows: Row[], filters: Filters): Row[] {
   return sorted;
 }
 
+/**
+ * The letter a row files under in the A to Z index: the name the list is
+ * sorted by, so the index and the order on screen always agree.
+ */
+export function rowLetter(row: Pick<RowBase, "botanical" | "commonName">, sort: SortKey) {
+  const name = sort === "common" ? (row.commonName ?? row.botanical) : row.botanical;
+  const first = name
+    .trim()
+    .charAt(0)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase();
+  return ALPHABET.includes(first) ? first : "#";
+}
+
+/** Rows per letter, so the index can dim letters with nothing behind them. */
+function countLetters(rows: Row[], sort: SortKey): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const letter = rowLetter(row, sort);
+    counts.set(letter, (counts.get(letter) ?? 0) + 1);
+  }
+  return counts;
+}
+
+function finish(rows: Row[], filters: Filters, shown: number): BuildResult {
+  const letterCounts = countLetters(rows, filters.sort);
+  const visible = filters.letter
+    ? rows.filter((row) => rowLetter(row, filters.sort) === filters.letter)
+    : rows;
+  return {
+    rows: sortRows(visible, filters),
+    letterCounts,
+    shown,
+    total: PLANTS.length,
+  };
+}
+
 export type BuildResult = {
   rows: Row[];
+  /** Rows per initial letter under every filter except the letter itself. */
+  letterCounts: Map<string, number>;
   /** Plant lines visible, counting plants inside collapsed groups. */
   shown: number;
   total: number;
@@ -272,7 +320,7 @@ export function buildRows(
         score: scores?.get(plant.id) ?? 0,
       });
     }
-    return { rows: sortRows(rows, filters), shown: matched.length, total: PLANTS.length };
+    return finish(rows, filters, matched.length);
   }
 
   const buckets = new Map<string, Plant[]>();
@@ -320,7 +368,7 @@ export function buildRows(
     });
   }
 
-  return { rows: sortRows(rows, filters), shown: matched.length, total: PLANTS.length };
+  return finish(rows, filters, matched.length);
 }
 
 /** How many lines match each category, ignoring the category filter itself. */
@@ -360,5 +408,6 @@ export function activeFilterCount(filters: Filters): number {
   if (filters.type !== "all") count += 1;
   if (!filters.group) count += 1;
   if (filters.only) count += 1;
+  if (filters.letter) count += 1;
   return count;
 }

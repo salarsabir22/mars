@@ -193,7 +193,7 @@ export default async function AboutPage({
             <Link href="/catalogue">{common("catalogue")}</Link>
           </Button>
           <Button asChild variant="secondary">
-            <Link href="/contact">{common("startEnquiry")}</Link>
+            <Link href="/enquiry">{common("startEnquiry")}</Link>
           </Button>
         </div>
       </section>

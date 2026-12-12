@@ -110,7 +110,7 @@ export default async function TradePage({
         actions={
           <>
             <Button asChild>
-              <Link href="/catalogue?paste=1">
+              <Link href="/enquiry?paste=1">
                 <ClipboardPaste
                   aria-hidden="true"
                   strokeWidth={1.6}
@@ -284,7 +284,7 @@ export default async function TradePage({
           </div>
           <div className="md:col-span-4 md:justify-self-end">
             <Button asChild>
-              <Link href="/catalogue?paste=1">
+              <Link href="/enquiry?paste=1">
                 <ClipboardPaste
                   aria-hidden="true"
                   strokeWidth={1.6}

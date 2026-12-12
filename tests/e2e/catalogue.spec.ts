@@ -139,7 +139,10 @@ test.describe("catalogue", () => {
   }) => {
     await page.goto("/catalogue");
     await searchField(page).fill("Bougainvillea");
-    await page.getByRole("link", { name: "Bougainvillea", exact: true }).first().click();
+    await page
+      .getByRole("link", { name: "Open the page for Bougainvillea", exact: true })
+      .first()
+      .click();
 
     await expect(page).toHaveURL(/\/catalogue\/bougainvillea$/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Bougainvillea");

@@ -99,7 +99,7 @@ export default async function FeaturePlantsPage({
           </p>
           <div className="md:col-span-4 md:justify-self-end">
             <Button asChild>
-              <Link href="/catalogue">{common("startEnquiry")}</Link>
+              <Link href="/enquiry">{common("startEnquiry")}</Link>
             </Button>
           </div>
         </div>

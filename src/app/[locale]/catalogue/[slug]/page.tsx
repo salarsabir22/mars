@@ -355,7 +355,7 @@ export default async function SpeciesPage({ params }: { params: Promise<Params> 
               {t("detail.pasteBody")}
             </p>
             <Button asChild variant="secondary" className="mt-3 h-9 w-full text-[12px]">
-              <Link href="/catalogue?paste=1">
+              <Link href="/enquiry?paste=1">
                 <ClipboardPaste
                   aria-hidden="true"
                   className="h-3.5 w-3.5"

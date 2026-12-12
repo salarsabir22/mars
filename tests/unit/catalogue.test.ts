@@ -195,3 +195,37 @@ describe("pagination", () => {
     expect(pageWindow(20, 20)).toEqual([1, "gap", 19, 20]);
   });
 });
+
+describe("A to Z index", () => {
+  it("round-trips the letter through the URL and rejects anything else", () => {
+    expect(toSearchParams(filters({ letter: "P" })).get("letter")).toBe("P");
+    expect(parseFilters(new URLSearchParams("letter=p")).letter).toBe("P");
+    expect(parseFilters(new URLSearchParams("letter=pp")).letter).toBe("");
+    expect(parseFilters(new URLSearchParams("letter=4")).letter).toBe("");
+    expect(toSearchParams(filters()).has("letter")).toBe(false);
+  });
+
+  it("keeps only rows whose sorted name starts with the letter", () => {
+    const { rows } = buildRows(filters({ letter: "P" }));
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) expect(row.botanical.charAt(0).toUpperCase()).toBe("P");
+
+    const common = buildRows(filters({ letter: "D", sort: "common" })).rows;
+    for (const row of common) {
+      expect((row.commonName ?? row.botanical).charAt(0).toUpperCase()).toBe("D");
+    }
+  });
+
+  it("counts letters under the other filters, ignoring the letter itself", () => {
+    const all = buildRows(filters());
+    const picked = buildRows(filters({ letter: "P" }));
+    expect(picked.letterCounts).toEqual(all.letterCounts);
+    expect(picked.rows).toHaveLength(all.letterCounts.get("P") ?? -1);
+    const total = Array.from(all.letterCounts.values()).reduce((a, b) => a + b, 0);
+    expect(total).toBe(all.rows.length);
+  });
+
+  it("counts as an active filter and is cleared like one", () => {
+    expect(activeFilterCount(filters({ letter: "A" }))).toBe(1);
+  });
+});

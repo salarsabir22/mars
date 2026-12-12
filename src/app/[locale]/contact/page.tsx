@@ -130,30 +130,30 @@ export default async function ContactPage({
                   const Icon = item.icon;
                   const tone = ACCENT[item.accent];
                   return (
-                    <div key={item.label} className="flex gap-2.5">
-                      <Icon
-                        aria-hidden="true"
-                        strokeWidth={1.6}
-                        className={cn("mt-0.5 h-4 w-4 shrink-0", tone.text)}
-                      />
-                      <div className="min-w-0">
-                        <dt className="text-[13px] text-slate">{item.label}</dt>
-                        <dd className="mt-1 text-[15px] leading-[1.5] text-ink">
-                          {item.href ? (
-                            <a
-                              href={item.href}
-                              className="underline decoration-rule decoration-1 underline-offset-4 hover:decoration-signal-text"
-                              {...(item.href.startsWith("http")
-                                ? { target: "_blank", rel: "noreferrer noopener" }
-                                : {})}
-                            >
-                              {item.value}
-                            </a>
-                          ) : (
-                            item.value
-                          )}
-                        </dd>
-                      </div>
+                    <div key={item.label} className="min-w-0">
+                      <dt className="flex items-center gap-2.5 text-[13px] text-slate">
+                        <Icon
+                          aria-hidden="true"
+                          strokeWidth={1.6}
+                          className={cn("h-4 w-4 shrink-0", tone.text)}
+                        />
+                        {item.label}
+                      </dt>
+                      <dd className="mt-1 ps-[1.625rem] text-[15px] leading-[1.5] text-ink">
+                        {item.href ? (
+                          <a
+                            href={item.href}
+                            className="underline decoration-rule decoration-1 underline-offset-4 hover:decoration-signal-text"
+                            {...(item.href.startsWith("http")
+                              ? { target: "_blank", rel: "noreferrer noopener" }
+                              : {})}
+                          >
+                            {item.value}
+                          </a>
+                        ) : (
+                          item.value
+                        )}
+                      </dd>
                     </div>
                   );
                 })}
@@ -200,7 +200,7 @@ export default async function ContactPage({
             </p>
           </div>
           <Button asChild className="shrink-0">
-            <Link href="/catalogue">{t("enquiryButton")}</Link>
+            <Link href="/enquiry">{t("enquiryButton")}</Link>
           </Button>
         </div>
       </section>
