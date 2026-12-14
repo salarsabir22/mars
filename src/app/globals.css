@@ -6,8 +6,8 @@
    --------------------------------------------------------------- */
 
 :root {
-  --chalk: #f5f4ef;
-  --paper: #ffffff;
+  --chalk: #f4f1ea;
+  --paper: #fffdf8;
   --ink: #0f1511;
   --slate: #5b655e;
   --rule: #d5d4cb;
@@ -35,13 +35,13 @@
   --overlay: rgb(15 21 17 / 0.4);
 
   /* The deep band: hero and closing sections. It stays dark in both themes. */
-  --deep: #0d2418;
-  --deep-raised: #15331f;
-  --deep-rule: #2a4a35;
+  --deep: #0f2219;
+  --deep-raised: #173024;
+  --deep-rule: #2c4637;
   --on-deep: #f3f1e8;
   --on-deep-muted: #b5c2b6;
-  --lime: #c6e06a;
-  --on-lime: #0d2418;
+  --lime: #e4cf9d;
+  --on-lime: #10231a;
   --shadow-tint: 15 36 24;
 
   color-scheme: light;
@@ -81,8 +81,8 @@
   --deep-rule: #2a3d30;
   --on-deep: #f3f1e8;
   --on-deep-muted: #a9b6ab;
-  --lime: #c6e06a;
-  --on-lime: #0d2418;
+  --lime: #e4cf9d;
+  --on-lime: #10231a;
   --shadow-tint: 0 0 0;
 
   color-scheme: dark;
@@ -126,6 +126,7 @@
 
   --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-display: var(--font-instrument), "Iowan Old Style", Georgia, serif;
 
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -269,17 +270,28 @@
   .band-deep {
     background-color: var(--deep);
     color: var(--on-deep);
+  }
+
+  /* Darkens the bottom and left of a photograph so text over it stays legible. */
+  .photo-scrim {
     background-image:
-      radial-gradient(
-        60rem 32rem at 88% -12%,
-        color-mix(in oklab, var(--lime) 16%, transparent),
-        transparent 62%
-      ),
-      radial-gradient(
-        44rem 26rem at -6% 112%,
-        color-mix(in oklab, var(--wadi) 42%, transparent),
-        transparent 70%
-      );
+      linear-gradient(to top, rgb(8 16 12 / 0.88) 0%, rgb(8 16 12 / 0.35) 45%, rgb(8 16 12 / 0.15) 100%),
+      linear-gradient(to right, rgb(8 16 12 / 0.55) 0%, transparent 65%);
+  }
+
+  .photo-scrim-soft {
+    background-image: linear-gradient(to top, rgb(8 16 12 / 0.82) 0%, rgb(8 16 12 / 0.05) 60%);
+  }
+
+  /* Display serif: one weight, so it never takes a synthetic bold. */
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-feature-settings: "kern", "liga", "dlig";
+  }
+
+  .font-display em {
+    font-style: italic;
   }
 
   .band-deep :focus-visible {
@@ -324,6 +336,15 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes slowZoom {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1.02);
   }
 }
 
