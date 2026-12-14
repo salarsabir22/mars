@@ -46,6 +46,7 @@ export const categoryPhotos: Record<CategorySlug, PhotoSource> = {
   aquatics: p("1474557157379-8aa74a6ef541", "A water lily in bloom among lily pads"),
   seasonal: p("1490750967868-88aa4486c946", "Orange poppies flowering in the sun"),
   "indigenous-plants-of-uae": p("1473580044384-7ba9967e16a0", "Sand dunes under a low desert sun"),
+  "indoor-plants": p("1592150621744-aca64f48394a", "Potted foliage plants lined up on a bench"),
 };
 
 /** An Unsplash CDN URL at the given width, cropped and compressed by Unsplash. */

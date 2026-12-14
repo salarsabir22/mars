@@ -159,7 +159,7 @@ export function CategoryLinks({
   const drawer = variant === "drawer";
   const catalogue = useCatalogue();
   /*
-   * The twelve growing categories. The indigenous category is reached through
+   * The growing categories. The indigenous category is reached through
    * "Native to UAE", which is the wider native-only filter across every category.
    */
   const menuCategories = catalogue.categories.filter(

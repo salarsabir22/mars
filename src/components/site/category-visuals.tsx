@@ -5,6 +5,7 @@ import {
   Flower2,
   Leaf,
   Mountain,
+  Sofa,
   Scissors,
   Sprout,
   Sun,
@@ -84,6 +85,7 @@ export const CATEGORY_ICON: Record<CategorySlug, LucideIcon> = {
   aquatics: Waves,
   seasonal: Sun,
   "indigenous-plants-of-uae": Mountain,
+  "indoor-plants": Sofa,
 };
 
 export const CATEGORY_ACCENT: Record<CategorySlug, AccentKey> = {
@@ -100,6 +102,7 @@ export const CATEGORY_ACCENT: Record<CategorySlug, AccentKey> = {
   aquatics: "wadi",
   seasonal: "bloom",
   "indigenous-plants-of-uae": "sand",
+  "indoor-plants": "forest",
 };
 
 export function CategoryIcon({

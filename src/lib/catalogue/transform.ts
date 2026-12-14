@@ -8,6 +8,7 @@
  * the dashboard with the same rules.
  */
 import { SYNONYMS } from "../../data/synonyms";
+import { CATEGORY_SLUGS, OPTIONAL_CATEGORY_SLUGS } from "./categories";
 import type {
   CatalogueData,
   Category,
@@ -59,6 +60,12 @@ export const CATEGORY_META: Record<
     code: "IND",
     specType: "other",
     sheetTitle: "Indigenous plants of UAE",
+  },
+  "indoor plants": {
+    slug: "indoor-plants",
+    code: "INP",
+    specType: "other",
+    sheetTitle: "Indoor plants",
   },
 };
 
@@ -186,8 +193,14 @@ export function transformCatalogue(raw: RawCatalogue): TransformResult {
   if (!Array.isArray(raw?.categories) || typeof raw.commonNames !== "object") {
     throw new Error("Catalogue has the wrong shape");
   }
-  if (raw.categories.length !== 13) {
-    throw new Error(`Expected 13 categories, found ${raw.categories.length}`);
+  const present = new Set(
+    raw.categories.map((category) => CATEGORY_META[category.name.toLowerCase()]?.slug),
+  );
+  const missing = CATEGORY_SLUGS.filter(
+    (slug) => !present.has(slug) && !OPTIONAL_CATEGORY_SLUGS.has(slug),
+  );
+  if (missing.length > 0) {
+    throw new Error(`Catalogue is missing categories: ${missing.join(", ")}`);
   }
 
   const nativeCategory = raw.categories.find(

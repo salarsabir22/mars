@@ -27,6 +27,11 @@ const NATIVE_FEATURED = [
 
 /** The indigenous range leads the index as one large tile. */
 const FEATURE_CATEGORY = "indigenous-plants-of-uae";
+/**
+ * The indoor range, when the catalogue has it, is the second large tile. It
+ * sits bottom right so the other twelve fill the grid around the two.
+ */
+const SECOND_FEATURE = "indoor-plants";
 
 /** Sets the second sentence of a two-sentence title in italic. */
 function Headline({ text }: { text: string }) {
@@ -202,11 +207,16 @@ export default async function HomePage({
 
           <ul className="mt-12 grid auto-rows-[15rem] grid-cols-2 gap-2 sm:auto-rows-[17rem] md:grid-cols-4 md:gap-3 lg:auto-rows-[19rem]">
             {categories.map((category) => {
-              const feature = category.slug === FEATURE_CATEGORY;
+              const second = category.slug === SECOND_FEATURE;
+              const feature = category.slug === FEATURE_CATEGORY || second;
               return (
                 <li
                   key={category.slug}
-                  className={cn("min-w-0", feature && "col-span-2 row-span-2")}
+                  className={cn(
+                    "min-w-0",
+                    feature && "col-span-2 row-span-2",
+                    second && "md:col-start-3 md:row-start-4",
+                  )}
                 >
                   <Link
                     href={`/catalogue?cat=${category.slug}`}

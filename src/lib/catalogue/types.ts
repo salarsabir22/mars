@@ -17,7 +17,8 @@ export type CategorySlug =
   | "shaped-plants"
   | "aquatics"
   | "seasonal"
-  | "indigenous-plants-of-uae";
+  | "indigenous-plants-of-uae"
+  | "indoor-plants";
 
 export type SpecType = "palm" | "tree" | "shrub" | "groundcover" | "other";
 
