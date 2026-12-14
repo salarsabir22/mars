@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ClipboardList, Menu, TreePalm, X } from "lucide-react";
+import { ChevronDown, ClipboardList, Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -42,17 +42,12 @@ export function Nav() {
         className="sticky top-0 z-40 border-b border-rule/70 bg-chalk/85 backdrop-blur-md supports-[backdrop-filter]:bg-chalk/75"
       >
         <div className="mx-auto flex h-16 max-w-[1680px] items-center gap-6 px-5 md:px-8">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-md bg-deep text-lime shadow-soft">
-              <TreePalm aria-hidden="true" strokeWidth={1.6} className="h-5 w-5" />
+          <Link href="/" className="flex items-baseline gap-2.5">
+            <span className="font-display text-[26px] leading-none tracking-[-0.01em] text-ink">
+              {site.shortName}
             </span>
-            <span className="flex flex-col leading-none">
-              <span className="text-[17px] font-semibold tracking-[-0.01em] text-ink">
-                {site.shortName}
-              </span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate">
-                Garden LLC · Dubai
-              </span>
+            <span className="hidden text-[11px] font-medium uppercase tracking-[0.18em] text-slate sm:inline">
+              Garden · Dubai
             </span>
           </Link>
 

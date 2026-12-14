@@ -12,6 +12,7 @@ import { Link } from "@/i18n/navigation";
 import { pageMetadata, pageSchema } from "@/lib/metadata";
 import { site, whatsappLink } from "@/config/site";
 import { PageHeader } from "@/components/site/PageHeader";
+import { photos } from "@/config/photos";
 import { ACCENT, type AccentKey } from "@/components/site/category-visuals";
 import { JsonLd } from "@/components/site/JsonLd";
 import { Button } from "@/components/ui/button";
@@ -95,8 +96,7 @@ export default async function ContactPage({
       <PageHeader
         title={t("title")}
         intro={t("intro")}
-        icon={<MessageCircle aria-hidden="true" strokeWidth={1.6} className="h-5 w-5" />}
-        accent="bloom"
+        photo={photos.avenue}
         actions={
           <>
             <Button asChild variant="lime" size="lg">

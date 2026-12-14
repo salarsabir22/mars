@@ -1,7 +1,6 @@
 import {
   Building2,
   Droplets,
-  Mountain,
   Sprout,
   Sun,
   TreeDeciduous,
@@ -15,6 +14,7 @@ import { pageMetadata, pageSchema } from "@/lib/metadata";
 import type { NativeGroupKey, NativePaletteKey } from "@/data/native-groups";
 import { getCatalogue } from "@/lib/catalogue/server";
 import { PageHeader } from "@/components/site/PageHeader";
+import { photos } from "@/config/photos";
 import { ACCENT, type AccentKey } from "@/components/site/category-visuals";
 import { JsonLd } from "@/components/site/JsonLd";
 import { BotanicalName } from "@/components/BotanicalName";
@@ -25,7 +25,7 @@ import { cn, formatNumber } from "@/lib/utils";
 
 const SECTION = "px-5 py-14 md:px-10 md:py-20";
 const SECTION_TITLE =
-  "max-w-[24ch] text-[clamp(1.85rem,3vw,2.75rem)] font-semibold leading-[1.04] tracking-[-0.025em] text-ink";
+  "font-display max-w-[24ch] text-[clamp(2.2rem,3.8vw,3.4rem)] leading-[1.02] tracking-[-0.01em] text-ink";
 
 /* Each palette and group keeps one colour and one mark across the page. */
 const PALETTE_VISUAL: Record<NativePaletteKey, { icon: LucideIcon; accent: AccentKey }> =
@@ -78,14 +78,13 @@ export default async function NativePage({
       <PageHeader
         title={t("title")}
         intro={t("intro")}
-        icon={<Mountain aria-hidden="true" strokeWidth={1.6} className="h-5 w-5" />}
-        accent="sand"
+        photo={photos.desertRange}
         actions={
           <>
-            <Button asChild>
+            <Button asChild variant="lime" size="lg">
               <Link href="/catalogue?native=1">{catalogue("browse")}</Link>
             </Button>
-            <p className="text-[13px] leading-5 text-slate">
+            <p className="text-[13px] leading-5 text-on-deep/75">
               {t("count", { count: formatNumber(plantCatalogue.nativeSpeciesCount) })}
             </p>
           </>

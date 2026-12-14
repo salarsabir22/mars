@@ -34,7 +34,7 @@ export function HomeSearch() {
         onChange={(event) => setValue(event.target.value)}
         placeholder={t("searchPlaceholder", { count: formatNumber(plantCount) })}
         autoComplete="off"
-        className="h-12 flex-1 rounded-full border-transparent px-5 text-[16px]"
+        className="h-12 w-full rounded-full border-transparent px-5 text-[16px] sm:flex-1"
       />
       <Button type="submit" size="lg" variant="lime" className="sm:w-auto">
         {t("searchLabel")}

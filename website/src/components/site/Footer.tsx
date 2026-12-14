@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe2, Mail, MapPin, MessageCircle, Phone, TreePalm } from "lucide-react";
+import { Globe2, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { site } from "@/config/site";
@@ -10,17 +10,14 @@ export function Footer() {
   const nav = useTranslations("nav");
 
   return (
-    <footer data-print="hide" className="band-deep mt-8">
+    <footer data-print="hide" className="band-deep">
       <div className="mx-auto max-w-[1680px]">
         <div className="grid grid-cols-1 gap-y-10 border-b border-deep-rule px-5 py-14 sm:grid-cols-3 sm:gap-x-10 md:px-10 md:py-16">
           <div>
-            <span className="flex h-11 w-11 items-center justify-center rounded-md bg-lime text-on-lime">
-              <TreePalm aria-hidden="true" strokeWidth={1.6} className="h-5 w-5" />
-            </span>
-            <p className="mt-5 text-[20px] font-semibold tracking-[-0.01em] text-on-deep">
+            <p className="font-display text-[clamp(2.4rem,4vw,3.5rem)] leading-[0.95] text-on-deep">
               {site.name}
             </p>
-            <p className="mt-1 text-[14px] text-on-deep-muted">{t("grown")}</p>
+            <p className="mt-3 text-[14px] text-on-deep-muted">{t("grown")}</p>
           </div>
           <div>
             <p className="flex items-center gap-1.5 text-[13px] text-on-deep-muted">

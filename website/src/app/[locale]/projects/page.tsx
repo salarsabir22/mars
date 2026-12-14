@@ -1,8 +1,9 @@
-import { Building2 } from "lucide-react";
+import {  } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pageMetadata, pageSchema } from "@/lib/metadata";
 import { site, whatsappLink } from "@/config/site";
 import { PageHeader } from "@/components/site/PageHeader";
+import { photos } from "@/config/photos";
 import { ACCENT, type AccentKey } from "@/components/site/category-visuals";
 import { JsonLd } from "@/components/site/JsonLd";
 import { Button } from "@/components/ui/button";
@@ -47,8 +48,7 @@ export default async function ProjectsPage({
       <PageHeader
         title={t("title")}
         intro={t("intro")}
-        icon={<Building2 aria-hidden="true" strokeWidth={1.6} className="h-5 w-5" />}
-        accent="wadi"
+        photo={photos.villaWhite}
       />
 
       <section aria-labelledby="samples" className="px-5 py-14 md:px-10 md:py-20">

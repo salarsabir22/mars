@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { pageMetadata, pageSchema } from "@/lib/metadata";
 import { PageHeader } from "@/components/site/PageHeader";
+import { photos } from "@/config/photos";
 import { ACCENT } from "@/components/site/category-visuals";
 import { JsonLd } from "@/components/site/JsonLd";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 const SECTION = "px-5 py-14 md:px-10 md:py-20";
 const SECTION_TITLE =
-  "max-w-[24ch] text-[clamp(1.85rem,3vw,2.75rem)] font-semibold leading-[1.04] tracking-[-0.025em] text-ink";
+  "font-display max-w-[24ch] text-[clamp(2.2rem,3.8vw,3.4rem)] leading-[1.02] tracking-[-0.01em] text-ink";
 
 export async function generateMetadata({
   params,
@@ -47,8 +48,7 @@ export default async function FeaturePlantsPage({
       <PageHeader
         title={t("title")}
         intro={t("intro")}
-        icon={<Scissors aria-hidden="true" strokeWidth={1.6} className="h-5 w-5" />}
-        accent="clay"
+        photo={photos.topiary}
       />
 
       <section aria-label={t("shapedTitle")} className={SECTION}>
