@@ -1,0 +1,8 @@
+# Build and test output.
+.next/
+test-results/
+playwright-report/
+coverage/
+
+# Not ours to format: lockfiles are inputs.
+package-lock.json
