@@ -29,7 +29,6 @@ export type Plant = {
   botanical: string;
   commonName?: string;
   variant?: string;
-  swatch?: string;
   category: CategorySlug;
   isNative: boolean;
   specType: SpecType;

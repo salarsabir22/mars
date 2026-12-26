@@ -247,13 +247,6 @@ export default async function SpeciesPage({ params }: { params: Promise<Params> 
                   className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3.5 transition-colors duration-[120ms] hover:bg-chalk/70"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    {plant.swatch ? (
-                      <span
-                        aria-hidden="true"
-                        className="h-3.5 w-3.5 shrink-0 rounded-full border border-rule"
-                        style={{ backgroundColor: plant.swatch }}
-                      />
-                    ) : null}
                     <div className="min-w-0">
                       <p className="truncate text-[15px] text-ink">
                         {plant.variant ?? plant.name}

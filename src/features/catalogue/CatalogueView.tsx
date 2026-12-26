@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useSearchParams } from "next/navigation";
 import { Layers, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -26,15 +33,13 @@ import { AlphabetIndex } from "./AlphabetIndex";
 import { BoqDialog } from "./BoqDialog";
 import { CardsView } from "./CardsView";
 import { FiltersRail } from "./FiltersRail";
-import { Pagination } from "./Pagination";
 import { ScheduleTable } from "./ScheduleTable";
 import { SearchBar } from "./SearchBar";
 import {
   activeFilterCount,
+  BATCH_SIZE,
   buildRows,
   categoryFacets,
-  pageCount,
-  PAGE_SIZE,
   parseFilters,
   toSearchParams,
   typeFacets,
@@ -50,6 +55,16 @@ const QUICK_PICKS = [
   { key: "agave", q: "agave" },
 ] as const;
 
+/** Height of the site header, which the filter rail and toolbar stick below. */
+const HEADER_HEIGHT = 64;
+
+/**
+ * How far the list had grown, and for which filters. It outlives the view, so
+ * going back from a species page finds the list as long as it was left and the
+ * browser can restore the scroll position.
+ */
+let grown: { query: string; count: number } | undefined;
+
 export function CatalogueView({ speciesCount }: { speciesCount: number }) {
   const t = useTranslations("catalogue");
   const common = useTranslations("common");
@@ -62,8 +77,15 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
   const filtersRef = useRef(filters);
   const searchRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState(filters.q);
+  const [visible, setVisible] = useState(() =>
+    grown && grown.query === toSearchParams(filters).toString()
+      ? grown.count
+      : BATCH_SIZE,
+  );
   const queryTimer = useRef<number | null>(null);
 
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -75,14 +97,23 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
   /* URL is the record of state: every filter is mirrored, nothing is stored. */
   const apply = useCallback((patch: Partial<Filters>) => {
     const next = { ...filtersRef.current, ...patch };
-    /* Narrowing the list always returns to its first page. */
-    if (patch.page === undefined) next.page = 1;
     filtersRef.current = next;
     if (patch.q !== undefined) setQuery(patch.q);
     setFilters(next);
     const query = toSearchParams(next).toString();
     const url = `${window.location.pathname}${query ? `?${query}` : ""}`;
     window.history.replaceState(null, "", url);
+
+    /* Row height is not a new list: the reader keeps their place. */
+    if (Object.keys(patch).every((key) => key === "density")) return;
+    setVisible(BATCH_SIZE);
+    const top = resultsRef.current?.getBoundingClientRect().top ?? 0;
+    if (top < HEADER_HEIGHT) {
+      window.scrollTo({
+        top: window.scrollY + top - HEADER_HEIGHT,
+        behavior: "instant",
+      });
+    }
   }, []);
 
   /** Typing is immediate; the list re-filters once, 80ms after the last key. */
@@ -110,15 +141,6 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
     });
   }, [apply]);
 
-  /* Paging lands the reader at the top of the results, not mid-page. */
-  const goToPage = useCallback(
-    (next: number) => {
-      apply({ page: next });
-      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    },
-    [apply],
-  );
-
   /*
    * A link to the catalogue from the page itself (the header's category menu)
    * changes the query without remounting this view: adopt the new filters.
@@ -130,6 +152,7 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
     const next = parseFilters(incoming);
     filtersRef.current = next;
     setFilters(next);
+    setVisible(BATCH_SIZE);
     setQuery(next.q);
   }, [searchParams]);
 
@@ -138,6 +161,7 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
       const next = parseFilters(new URLSearchParams(window.location.search));
       filtersRef.current = next;
       setFilters(next);
+      setVisible(BATCH_SIZE);
       setQuery(next.q);
     };
     window.addEventListener("popstate", onPopState);
@@ -165,28 +189,60 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  /* Adding a plant only changes the list while it is limited to the enquiry. */
+  const onlyIds = filters.only ? enquiryIds : undefined;
   const { rows, letterCounts } = useMemo(
-    () => buildRows(catalogue, filters, enquiryIds),
-    [catalogue, filters, enquiryIds],
+    () => buildRows(catalogue, filters, onlyIds),
+    [catalogue, filters, onlyIds],
   );
   const categoryCounts = useMemo(
-    () => categoryFacets(catalogue, filters, enquiryIds),
-    [catalogue, filters, enquiryIds],
+    () => categoryFacets(catalogue, filters, onlyIds),
+    [catalogue, filters, onlyIds],
   );
   const typeCounts = useMemo(
-    () => typeFacets(catalogue, filters, enquiryIds),
-    [catalogue, filters, enquiryIds],
+    () => typeFacets(catalogue, filters, onlyIds),
+    [catalogue, filters, onlyIds],
   );
 
-  /* A stale or hand-edited ?page= is clamped to the last page, not blanked. */
-  const pages = pageCount(rows.length);
-  const page = Math.min(filters.page, pages);
-  const pageRows = useMemo(
-    () => rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
-    [rows, page],
-  );
-  const from = rows.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
-  const to = Math.min(page * PAGE_SIZE, rows.length);
+  const visibleRows = useMemo(() => rows.slice(0, visible), [rows, visible]);
+
+  useEffect(() => {
+    grown = { query: toSearchParams(filters).toString(), count: visible };
+  }, [filters, visible]);
+
+  /*
+   * Coming back to the list, the browser restores the scroll position. The
+   * site's smooth scrolling would play that as a long run down from the top.
+   */
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.style.scrollBehavior = "auto";
+    const timer = window.setTimeout(() => {
+      root.style.scrollBehavior = "";
+    }, 300);
+    return () => {
+      window.clearTimeout(timer);
+      root.style.scrollBehavior = "";
+    };
+  }, []);
+
+  /*
+   * Grow the list well before its end comes into view. Observing again after
+   * each batch reports at once, so a tall screen keeps filling until it is full.
+   * The top margin covers a jump past the end of the list into the footer.
+   */
+  useEffect(() => {
+    const more = moreRef.current;
+    if (!more) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) setVisible((count) => count + BATCH_SIZE);
+      },
+      { rootMargin: "100000px 0px 1200px 0px" },
+    );
+    observer.observe(more);
+    return () => observer.disconnect();
+  }, [visible, rows.length]);
 
   const activeCount = activeFilterCount(filters);
   const plants = totalPlants(lines);
@@ -202,14 +258,7 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
     />
   );
 
-  const pickLetter = useCallback(
-    (letter: string) => {
-      apply({ letter });
-      const top = resultsRef.current?.getBoundingClientRect().top ?? 0;
-      if (top < 0) resultsRef.current?.scrollIntoView({ block: "start" });
-    },
-    [apply],
-  );
+  const pickLetter = useCallback((letter: string) => apply({ letter }), [apply]);
 
   return (
     <div className="mx-auto max-w-[1680px] pb-16 sm:pb-0">
@@ -280,106 +329,79 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
 
         <div className="flex">
           <aside className="hidden w-[264px] shrink-0 border-e border-rule lg:block">
-            {rail}
+            <div className="sticky top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto">
+              {rail}
+            </div>
           </aside>
 
-          <div className="min-w-0 flex-1">
-            <div
-              ref={resultsRef}
-              className="flex scroll-mt-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-rule px-3 py-2"
-            >
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setFiltersOpen(true)}
-                  className="h-8 gap-1.5 border-rule px-2 text-[12px] lg:hidden"
-                >
-                  <SlidersHorizontal
-                    aria-hidden="true"
-                    className="h-3.5 w-3.5"
-                    strokeWidth={1.6}
-                  />
-                  {t("filters")}
-                  {activeCount > 0 ? (
-                    <Badge variant="count" className="px-1">
-                      {activeCount}
-                    </Badge>
-                  ) : null}
-                </Button>
-                <p className="text-[12px] text-slate" aria-live="polite">
-                  {rows.length === 0
-                    ? t("noMatches")
-                    : t("pageSummary", {
-                        from: formatNumber(from),
-                        to: formatNumber(to),
-                        total: formatNumber(rows.length),
-                      })}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="hidden text-[12px] text-slate sm:inline">
-                  {t("sort")}
-                </span>
-                <Select
-                  value={filters.sort}
-                  onValueChange={(value) => apply({ sort: value as SortKey })}
-                >
-                  <SelectTrigger aria-label={t("sort")} className="h-8">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="az">{t("sortAz")}</SelectItem>
-                    <SelectItem value="common">{t("sortCommon")}</SelectItem>
-                    <SelectItem value="native">{t("sortNative")}</SelectItem>
-                  </SelectContent>
-                </Select>
-
-                <div className="inline-flex overflow-hidden rounded-sm border border-rule bg-paper">
-                  {(
-                    [
-                      ["cards", t("cards")],
-                      ["table", t("table")],
-                    ] as Array<[ViewMode, string]>
-                  ).map(([value, label]) => (
-                    <Button
-                      key={value}
-                      type="button"
-                      variant="quiet"
-                      onClick={() => apply({ view: value })}
-                      aria-pressed={filters.view === value}
-                      className={cn(
-                        "h-8 rounded-none px-2 text-[11px]",
-                        filters.view === value
-                          ? "bg-lichen text-ink"
-                          : "text-slate hover:text-ink",
-                      )}
-                    >
-                      {label}
-                    </Button>
-                  ))}
+          <div ref={resultsRef} className="min-w-0 flex-1">
+            {/*
+             * Count, index and active filters stay in view down the whole list.
+             * No backdrop blur here: it would trap the phone's fixed A to Z strip.
+             */}
+            <div ref={toolbarRef} className="sticky top-16 z-20 bg-chalk">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-rule px-3 py-2">
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setFiltersOpen(true)}
+                    className="h-8 gap-1.5 border-rule px-2 text-[12px] lg:hidden"
+                  >
+                    <SlidersHorizontal
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5"
+                      strokeWidth={1.6}
+                    />
+                    {t("filters")}
+                    {activeCount > 0 ? (
+                      <Badge variant="count" className="px-1">
+                        {activeCount}
+                      </Badge>
+                    ) : null}
+                  </Button>
+                  <p className="text-[12px] text-slate" aria-live="polite">
+                    {rows.length === 0
+                      ? t("noMatches")
+                      : t("plantCount", { count: rows.length })}
+                  </p>
                 </div>
 
-                {/* Density is a table concern: a card already sizes to its content. */}
-                {filters.view === "table" ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="hidden text-[12px] text-slate sm:inline">
+                    {t("sort")}
+                  </span>
+                  <Select
+                    value={filters.sort}
+                    onValueChange={(value) => apply({ sort: value as SortKey })}
+                  >
+                    <SelectTrigger aria-label={t("sort")} className="h-8">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="az">{t("sortAz")}</SelectItem>
+                      <SelectItem value="common">{t("sortCommon")}</SelectItem>
+                      <SelectItem value="native">{t("sortNative")}</SelectItem>
+                    </SelectContent>
+                  </Select>
+
                   <div className="inline-flex overflow-hidden rounded-sm border border-rule bg-paper">
                     {(
                       [
-                        ["comfortable", t("comfortable")],
-                        ["compact", t("compact")],
-                      ] as Array<["comfortable" | "compact", string]>
+                        ["cards", t("cards")],
+                        ["table", t("table")],
+                      ] as Array<[ViewMode, string]>
                     ).map(([value, label]) => (
                       <Button
                         key={value}
                         type="button"
                         variant="quiet"
-                        onClick={() => apply({ density: value })}
-                        aria-pressed={filters.density === value}
+                        onClick={() => apply({ view: value })}
+                        aria-pressed={filters.view === value}
                         className={cn(
                           "h-8 rounded-none px-2 text-[11px]",
-                          filters.density === value
+                          filters.view === value
                             ? "bg-lichen text-ink"
                             : "text-slate hover:text-ink",
                         )}
@@ -388,18 +410,47 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
                       </Button>
                     ))}
                   </div>
-                ) : null}
+
+                  {/* Density is a table concern: a card already sizes to its content. */}
+                  {filters.view === "table" ? (
+                    <div className="inline-flex overflow-hidden rounded-sm border border-rule bg-paper">
+                      {(
+                        [
+                          ["comfortable", t("comfortable")],
+                          ["compact", t("compact")],
+                        ] as Array<["comfortable" | "compact", string]>
+                      ).map(([value, label]) => (
+                        <Button
+                          key={value}
+                          type="button"
+                          variant="quiet"
+                          onClick={() => apply({ density: value })}
+                          aria-pressed={filters.density === value}
+                          className={cn(
+                            "h-8 rounded-none px-2 text-[11px]",
+                            filters.density === value
+                              ? "bg-lichen text-ink"
+                              : "text-slate hover:text-ink",
+                          )}
+                        >
+                          {label}
+                        </Button>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
               </div>
+
+              <AlphabetIndex
+                value={filters.letter}
+                counts={letterCounts}
+                onChange={pickLetter}
+                areaRef={areaRef}
+                toolbarRef={toolbarRef}
+              />
+
+              <ActiveFilters filters={filters} onChange={apply} onClear={clearAll} />
             </div>
-
-            <AlphabetIndex
-              value={filters.letter}
-              counts={letterCounts}
-              onChange={pickLetter}
-              areaRef={areaRef}
-            />
-
-            <ActiveFilters filters={filters} onChange={apply} onClear={clearAll} />
 
             {/* On a phone the A to Z strip sits on the right edge: keep cards clear of it. */}
             <div ref={areaRef} className="border-b border-rule pe-6 sm:pe-0">
@@ -407,16 +458,16 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
                 <EmptyState query={filters.q} onClear={clearAll} />
               ) : filters.view === "table" ? (
                 <ScheduleTable
-                  rows={pageRows}
+                  rows={visibleRows}
                   density={filters.density}
                   searchQuery={filters.q}
                 />
               ) : (
-                <CardsView rows={pageRows} searchQuery={filters.q} />
+                <CardsView rows={visibleRows} searchQuery={filters.q} />
               )}
             </div>
 
-            <Pagination page={page} pages={pages} onPage={goToPage} />
+            {visible < rows.length ? <div ref={moreRef} aria-hidden="true" /> : null}
           </div>
         </div>
       </div>

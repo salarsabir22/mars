@@ -24,9 +24,9 @@ type Props = {
 };
 
 /**
- * The schedule: one line per species, sizes folded into the row. A page holds
- * 24 lines, so the rows are plain DOM and the whole page scrolls as one:
- * no nested scroll box, and every row is reachable by tab.
+ * The schedule: one line per species, sizes folded into the row. The rows are
+ * plain DOM and the whole page scrolls as one: no nested scroll box, and every
+ * row is reachable by tab.
  */
 export function ScheduleTable({ rows, density, searchQuery }: Props) {
   const t = useTranslations("catalogue");
@@ -180,13 +180,6 @@ export function ScheduleTable({ rows, density, searchQuery }: Props) {
                       )}
                     >
                       <div className="flex min-w-0 items-center gap-2 border-s border-rule ps-3">
-                        {plant.swatch ? (
-                          <span
-                            aria-hidden="true"
-                            className="h-3 w-3 shrink-0 border border-rule"
-                            style={{ backgroundColor: plant.swatch }}
-                          />
-                        ) : null}
                         <span className="min-w-0 truncate text-[13px] text-ink">
                           {plant.variant ?? plant.name}
                         </span>

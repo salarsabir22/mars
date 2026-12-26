@@ -13,14 +13,16 @@ type Props = {
   onChange: (letter: string) => void;
   /** The results area: the phone strip stays inside it, clear of the search. */
   areaRef: RefObject<HTMLElement | null>;
+  /** The sticky toolbar this sits in: the phone strip starts below it. */
+  toolbarRef: RefObject<HTMLElement | null>;
 };
 
 /**
- * The A to Z index. From sm up it is a sticky bar above the results; on a phone
- * it is the contacts-style strip on the screen edge, which takes a tap or a
+ * The A to Z index. From sm up it is a bar in the sticky toolbar; on a phone it
+ * is the contacts-style strip on the screen edge, which takes a tap or a
  * finger slid down the letters.
  */
-export function AlphabetIndex({ value, counts, onChange, areaRef }: Props) {
+export function AlphabetIndex({ value, counts, onChange, areaRef, toolbarRef }: Props) {
   const t = useTranslations("catalogue");
 
   const available = (letter: string) => (counts.get(letter) ?? 0) > 0;
@@ -29,7 +31,7 @@ export function AlphabetIndex({ value, counts, onChange, areaRef }: Props) {
     <>
       <nav
         aria-label={t("alphabet.label")}
-        className="sticky top-16 z-20 hidden border-b border-rule bg-chalk/95 px-3 py-1.5 backdrop-blur sm:block"
+        className="hidden border-b border-rule px-3 py-1.5 sm:block"
       >
         <ul className="flex flex-wrap items-center gap-0.5">
           <li>
@@ -83,6 +85,7 @@ export function AlphabetIndex({ value, counts, onChange, areaRef }: Props) {
         available={available}
         onChange={onChange}
         areaRef={areaRef}
+        toolbarRef={toolbarRef}
       />
     </>
   );
@@ -95,11 +98,13 @@ function EdgeScrubber({
   available,
   onChange,
   areaRef,
+  toolbarRef,
 }: {
   value: string;
   available: (letter: string) => boolean;
   onChange: (letter: string) => void;
   areaRef: RefObject<HTMLElement | null>;
+  toolbarRef: RefObject<HTMLElement | null>;
 }) {
   const t = useTranslations("catalogue");
   const listRef = useRef<HTMLDivElement>(null);
@@ -110,7 +115,7 @@ function EdgeScrubber({
 
   /*
    * The strip lives inside the visible part of the results, between the sticky
-   * header (64px) and the enquiry bar (64px). Until the cards have room for a
+   * toolbar and the enquiry bar (64px). Until the cards have room for a
    * usable strip it stays out of the way.
    */
   useEffect(() => {
@@ -119,7 +124,8 @@ function EdgeScrubber({
       frame = 0;
       const rect = areaRef.current?.getBoundingClientRect();
       if (!rect) return setLayout(null);
-      const top = Math.max(rect.top + 8, 72);
+      const toolbar = toolbarRef.current?.getBoundingClientRect().bottom ?? 64;
+      const top = Math.max(rect.top, toolbar) + 8;
       const bottom = Math.min(rect.bottom - 8, window.innerHeight - 72);
       const space = bottom - top - 14;
       const item = Math.min(20, space / ITEMS.length);
@@ -137,7 +143,7 @@ function EdgeScrubber({
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [areaRef]);
+  }, [areaRef, toolbarRef]);
 
   /** The letter under the finger, by position along the strip. */
   const pick = (clientY: number) => {

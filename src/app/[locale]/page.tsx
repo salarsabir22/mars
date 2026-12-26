@@ -77,7 +77,6 @@ export default async function HomePage({
       note: t("supply.contractorsNote"),
       photo: photos.gardening,
     },
-    { title: t("supply.main"), note: t("supply.mainNote"), photo: photos.villaPool },
     {
       title: t("supply.architects"),
       note: t("supply.architectsNote"),
@@ -330,18 +329,18 @@ export default async function HomePage({
       </section>
 
       <div className="mx-auto max-w-[1680px]">
-        {/* Who we supply: three photo cards. */}
+        {/* Who we supply: two photo cards, side by side. */}
         <section aria-labelledby="supply-title" className={SECTION}>
           <h2 id="supply-title" className={SECTION_TITLE}>
             {t("supplyTitle")}
           </h2>
-          <ul className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-6">
+          <ul className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-6">
             {supply.map((item) => (
               <li key={item.title} className="group">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-deep">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-deep md:aspect-[4/3]">
                   <Photo
                     photo={item.photo}
-                    sizes="(min-width: 768px) 33vw, 100vw"
+                    sizes="(min-width: 768px) 50vw, 100vw"
                     className="transition-transform duration-[900ms] ease-out group-hover:scale-[1.04]"
                   />
                 </div>

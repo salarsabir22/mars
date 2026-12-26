@@ -69,26 +69,6 @@ export const CATEGORY_META: Record<
   },
 };
 
-const COLOURS: Array<[RegExp, string]> = [
-  [/salmon\s*pink/, "#e9967a"],
-  [/crimson/, "#a31621"],
-  [/scarlet/, "#c62828"],
-  [/bicolor|bi-colour|bi-color/, "#c2452d"],
-  [/cream/, "#f1e7ce"],
-  [/peach/, "#f2b38c"],
-  [/lilac/, "#b89ac9"],
-  [/purple/, "#6b3f8c"],
-  [/orange/, "#e07a22"],
-  [/yellow|gold/, "#d9b31c"],
-  [/white/, "#ffffff"],
-  [/pink/, "#d8628f"],
-  [/red/, "#c8352b"],
-  [/blue/, "#2f5e9e"],
-  [/green/, "#4b7f4f"],
-];
-
-const MULTI = "#e8512a";
-
 function slug(value: string): string {
   return value
     .toLowerCase()
@@ -149,21 +129,6 @@ function parseName(raw: string): Parsed {
     variant: variants.length ? variants.join(" ") : undefined,
     commonName,
   };
-}
-
-function swatchFor(variant: string | undefined): string | undefined {
-  if (!variant) return undefined;
-  const value = variant.toLowerCase().trim();
-  // "Mix Colors" is a set of colours, not one colour.
-  if (/mix(ed)?\s*colo/.test(value)) return MULTI;
-  // A colour word only counts when it names the plant's colour: it must be the
-  // last word, optionally followed by "colour(s)". This keeps cultivar names
-  // such as "Golden Hahnii" or "Twisted Green Small" swatch-free.
-  for (const [pattern, hex] of COLOURS) {
-    const anchored = new RegExp(`${pattern.source}\\s*(colou?rs?)?$`);
-    if (anchored.test(value)) return hex;
-  }
-  return undefined;
 }
 
 // Invert the synonym map so every plant knows what buyers call it.
@@ -235,7 +200,6 @@ export function transformCatalogue(raw: RawCatalogue): TransformResult {
         ...(aliasByBotanical.get(groupKey) ?? []),
         ...(genus ? (aliasByBotanical.get(genus) ?? []) : []),
       ];
-      const swatch = swatchFor(parsed.variant);
 
       plants.push({
         id: `${meta.slug}-${slug(parsed.botanical)}-${index + 1}`,
@@ -244,7 +208,6 @@ export function transformCatalogue(raw: RawCatalogue): TransformResult {
         botanical: parsed.botanical,
         ...(commonName ? { commonName } : {}),
         ...(parsed.variant ? { variant: parsed.variant } : {}),
-        ...(swatch ? { swatch } : {}),
         category: meta.slug,
         isNative,
         specType: meta.specType,

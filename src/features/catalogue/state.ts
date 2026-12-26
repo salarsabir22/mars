@@ -13,8 +13,8 @@ export type ViewMode = "table" | "cards";
 export type Density = "comfortable" | "compact";
 export type TypeFilter = "all" | "structural" | "soft" | "other";
 
-/** Rows per page, for both views. Two columns of cards and 24 table lines. */
-export const PAGE_SIZE = 24;
+/** Rows added each time the reader nears the end of the list, in both views. */
+export const BATCH_SIZE = 24;
 
 export type Filters = {
   q: string;
@@ -26,7 +26,6 @@ export type Filters = {
   sort: SortKey;
   view: ViewMode;
   density: Density;
-  page: number;
   /** A to Z index: one capital letter, or "" for every letter. */
   letter: string;
 };
@@ -43,7 +42,6 @@ export const DEFAULT_FILTERS: Filters = {
   sort: "az",
   view: "cards",
   density: "comfortable",
-  page: 1,
   letter: "",
 };
 
@@ -71,7 +69,6 @@ export function parseFilters(params: URLSearchParams): Filters {
   const only = firstValue(params, "only");
   const type = firstValue(params, "type");
   const sort = firstValue(params, "sort");
-  const page = Number.parseInt(firstValue(params, "page") ?? "1", 10);
   const letter = (firstValue(params, "letter") ?? "").toUpperCase();
 
   return {
@@ -84,7 +81,6 @@ export function parseFilters(params: URLSearchParams): Filters {
     sort: sort === "common" || sort === "native" ? sort : "az",
     view: firstValue(params, "view") === "table" ? "table" : "cards",
     density: firstValue(params, "density") === "compact" ? "compact" : "comfortable",
-    page: Number.isFinite(page) && page > 0 ? page : 1,
     letter: ALPHABET.includes(letter) ? letter : "",
   };
 }
@@ -105,35 +101,7 @@ export function toSearchParams(filters: Filters): URLSearchParams {
   if (filters.view !== DEFAULT_FILTERS.view) params.set("view", filters.view);
   if (filters.density !== DEFAULT_FILTERS.density) params.set("density", filters.density);
   if (filters.letter) params.set("letter", filters.letter);
-  if (filters.page > 1) params.set("page", String(filters.page));
   return params;
-}
-
-/** How many pages a result list needs. Always at least one. */
-export function pageCount(rows: number): number {
-  return Math.max(1, Math.ceil(rows / PAGE_SIZE));
-}
-
-/**
- * Page numbers to show: the first, the last and the current page with one on
- * either side. "gap" stands for the elided run in between.
- */
-export function pageWindow(page: number, pages: number): Array<number | "gap"> {
-  if (pages <= 7) return Array.from({ length: pages }, (_, index) => index + 1);
-
-  const shown = new Set([1, pages, page - 1, page, page + 1]);
-  const numbers = Array.from(shown)
-    .filter((value) => value >= 1 && value <= pages)
-    .sort((a, b) => a - b);
-
-  const result: Array<number | "gap"> = [];
-  let previous = 0;
-  for (const value of numbers) {
-    if (value - previous > 1) result.push("gap");
-    result.push(value);
-    previous = value;
-  }
-  return result;
 }
 
 /* ------------------------------------------------------------------ */

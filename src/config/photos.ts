@@ -18,7 +18,6 @@ export const photos = {
   pottedPlants: p("1592150621744-aca64f48394a", "Potted foliage plants lined up on a bench"),
   lushGarden: p("1598902108854-10e335adac99", "A lush planted garden with young trees and shrubs"),
   pottedRange: p("1585320806297-9794b3e4eeae", "A garden path between clipped hedges and roses"),
-  villaPool: p("1580587771525-78b9dba3b914", "A modern villa with a lawn and swimming pool"),
   villaNight: p("1600585154340-be6161a56a0c", "A contemporary house and planted garden at dusk"),
   villaWhite: p("1613490493576-7fde63acd811", "A white villa beside a long swimming pool"),
   villaPalms: p("1512917774080-9991f1c4c750", "A white villa terrace framed by planting"),
