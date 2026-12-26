@@ -235,8 +235,9 @@ export function CatalogueView({ speciesCount }: { speciesCount: number }) {
     const more = moreRef.current;
     if (!more) return;
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) setVisible((count) => count + BATCH_SIZE);
+      (entries) => {
+        /* A fast scroll can queue "out" and "in" together: the last one is current. */
+        if (entries.at(-1)?.isIntersecting) setVisible((count) => count + BATCH_SIZE);
       },
       { rootMargin: "100000px 0px 1200px 0px" },
     );
