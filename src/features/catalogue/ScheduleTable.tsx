@@ -26,7 +26,8 @@ type Props = {
 /**
  * The schedule: one line per species, sizes folded into the row. The rows are
  * plain DOM and the whole page scrolls as one: no nested scroll box, and every
- * row is reachable by tab.
+ * row is reachable by tab. A click anywhere on a row with variants opens them;
+ * the arrow button does the same for the keyboard.
  */
 export function ScheduleTable({ rows, density, searchQuery }: Props) {
   const t = useTranslations("catalogue");
@@ -80,25 +81,43 @@ export function ScheduleTable({ rows, density, searchQuery }: Props) {
               )}
             >
               <div
+                onClick={
+                  group
+                    ? (event) => {
+                        /* The buttons in the row keep their own action. */
+                        if ((event.target as Element).closest("button")) return;
+                        toggleGroup(row.key);
+                      }
+                    : undefined
+                }
                 className={cn(
                   GRID,
                   "px-3 transition-colors duration-[120ms] hover:bg-lichen/50 md:px-4",
+                  group && "cursor-pointer",
                   height,
                 )}
               >
                 <div className="min-w-0">
                   <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                    <Link
-                      href={`/catalogue/${speciesSlug(row.botanical)}`}
-                      className="min-w-0 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
-                    >
+                    {group ? (
                       <BotanicalName
                         name={row.botanical}
-                        variant={row.kind === "plant" ? row.plant.variant : undefined}
                         query={searchQuery}
                         className="min-w-0 text-[14px] leading-tight"
                       />
-                    </Link>
+                    ) : (
+                      <Link
+                        href={`/catalogue/${speciesSlug(row.botanical)}`}
+                        className="min-w-0 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                      >
+                        <BotanicalName
+                          name={row.botanical}
+                          variant={row.plant.variant}
+                          query={searchQuery}
+                          className="min-w-0 text-[14px] leading-tight"
+                        />
+                      </Link>
+                    )}
                     {row.isNative ? (
                       <Badge variant="native" className="px-1">
                         {common("native")}
@@ -192,6 +211,14 @@ export function ScheduleTable({ rows, density, searchQuery }: Props) {
                       </div>
                     </li>
                   ))}
+                  <li className="px-3 py-2 md:px-4">
+                    <Link
+                      href={`/catalogue/${speciesSlug(row.botanical)}`}
+                      className="ps-3 text-[12px] text-forest underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                    >
+                      {t("openPage", { name: row.botanical })}
+                    </Link>
+                  </li>
                 </ul>
               ) : null}
             </li>
